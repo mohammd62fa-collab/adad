@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی حدس عدد حرفه‌ای!</title>
+
+<style>
+        /* فونت اصلی (Vazirmatn برای خوانایی بهتر فارسی) */
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+            text-align: center;
+            overflow: hidden; /* جلوگیری از اسکرول اضافه */
+        }
+/* افکت‌های پس‌زمینه (اختیاری - برای زیبایی بیشتر) */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="grad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%"><stop offset="0%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" /><stop offset="100%" style="stop-color:rgba(255,255,255,0);stop-opacity:0" /></radialGradient></defs><rect width="100" height="100" fill="url(%23grad)" /></svg>');
+            opacity: 0.2;
+            pointer-events: none; /* اجازه کلیک روی عناصر زیر */
+        }
+.container {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 40px 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px); /* برای سازگاری با سافاری */
+            position: relative; /* برای قرارگیری دکمه شروع مجدد */
+            z-index: 1; /* اطمینان از قرارگیری روی افکت پس‌زمینه */
+        }
+.title {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            color: #f39c12; /* رنگ طلایی برای عنوان */
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.7);
+            animation: bounce 2s infinite; /* انیمیشن کوچک برای جذابیت */
+        }
+@keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+.description {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #ecf0f1; /* رنگ روشن */
+        }
+.game-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap; /* برای نمایش بهتر در موبایل */
+        }
+.guess-input {
+            padding: 15px 20px;
+            font-size: 1.3em;
+            border: 2px solid #3498db; /* آبی */
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            text-align: center;
+            width: 200px;
+            transition: all 0.3s ease;
+            outline: none; /* حذف خط دور when focused */
+        }
+.guess-input:focus {
+            border-color: #e74c3c; /* قرمز */
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.5);
+            transform: scale(1.05);
+        }
+.guess-button {
+            padding: 15px 30px;
+            font-size: 1.3em;
+            background-color: #2ecc71; /* سبز */
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+.guess-button:hover {
+            background-color: #27ae60; /* سبز تیره‌تر */
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.6);
+            transform: translateY(-3px);
+        }
+.guess-button:active {
+            transform: translateY(1px);
+        }
+.message-area {
+            min-height: 60px; /* برای جلوگیری از پرش صفحه */
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            font-weight: bold;
+            color: #f1c40f; /* زرد/نارنجی برای پیام‌ها */
+            text-shadow: 0 0 8px rgba(241, 196, 15, 0.7);
+        }
+.message-area.correct {
+            color: #2ecc71; /* سبز برای پیام موفقیت */
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+        }
+.message-area.wrong {
+            color: #e74c3c; /* قرمز برای پیام شکست */
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+        }
+.attempts-area {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            color: #bdc3c7; /* خاکستری روشن */
+        }
+.restart-button {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            background-color: #9b59b6; /* بنفش */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(155, 89, 182, 0.4);
+            opacity: 0.8;
+            display: none; /* به طور پیش فرض مخفی است */
+        }
+.restart-button:hover {
+            background-color: #8e44ad; /* بنفش تیره‌تر */
+            box-shadow: 0 6px 15px rgba(155, 89, 182, 0.6);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+/* Responsive Design */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 25px;
+                margin: 20px;
+            }
+            .title {
+                font-size: 2em;
+            }
+            .description {
+                font-size: 1em;
+            }
+            .game-area {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .guess-input, .guess-button {
+                width: 100%;
+                font-size: 1.1em;
+                padding: 12px 15px;
+            }
+            .message-area {
+                font-size: 1.2em;
+            }
+            .attempts-area {
+                font-size: 1em;
+            }
+            .restart-button {
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">بازی حدس عدد حرفه‌ای! 🚀</h1>
+        <p class="description">
+            من یک عدد بین 1 تا 100 در نظر گرفته‌ام. حدس بزن!
+        </p>
+<div class="game-area">
+            <input type="number" id="guessInput" class="guess-input" placeholder="حدس خود را وارد کنید...">
+            <button id="guessButton" class="guess-button">حدس بزن!</button>
+        </div>
+<div id="messageArea" class="message-area">
+            <!-- پیام‌ها اینجا نمایش داده می‌شوند -->
+        </div>
+<div id="attemptsArea" class="attempts-area">
+            تلاش‌های باقی‌مانده: <span id="attemptsCount">10</span>
+        </div>
+<button id="restartButton" class="restart-button">شروع مجدد</button>
+    </div>
+<script>
+        // انتخاب المان‌های HTML
+        const guessInput = document.getElementById('guessInput');
+        const guessButton = document.getElementById('guessButton');
+        const messageArea = document.getElementById('messageArea');
+        const attemptsCountSpan = document.getElementById('attemptsCount');
+        const restartButton = document.getElementById('restartButton');
+// متغیرهای بازی
+        let secretNumber;
+        let remainingAttempts;
+        const MAX_ATTEMPTS = 10;
+// تابع برای شروع یا ریستارت بازی
+        function startGame() {
+            // تولید عدد تصادفی بین 1 تا 100
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            remainingAttempts = MAX_ATTEMPTS;
+// تنظیمات اولیه UI
+            attemptsCountSpan.textContent = remainingAttempts;
+            messageArea.textContent = '';
+            messageArea.className = 'message-area'; // پاک کردن کلاس‌های قبلی
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessButton.disabled = false;
+            restartButton.style.display = 'none'; // دکمه شروع مجدد پنهان است تا زمانی که بازی تمام شود
+            guessInput.focus(); // فوکوس خودکار روی ورودی
+            // console.log("Secret Number (for testing):", secretNumber); // برای تست، عدد مخفی را نمایش می‌دهد
+        }
+// تابع برای پردازش حدس کاربر
+        function processGuess() {
+            const userGuess = parseInt(guessInput.value);
+// بررسی ورودی کاربر
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                showMessage('لطفاً یک عدد معتبر بین 1 تا 100 وارد کنید.', 'wrong');
+                return;
+            }
+// کاهش تعداد تلاش‌ها
+            remainingAttempts--;
+            attemptsCountSpan.textContent = remainingAttempts;
+// مقایسه حدس کاربر با عدد مخفی
+            if (userGuess === secretNumber) {
+                showMessage(`تبریک! عدد ${secretNumber} را درست حدس زدید! 🎉`, 'correct');
+                endGame(true); // بازی با موفقیت تمام شد
+            } else if (userGuess < secretNumber) {
+                showMessage('خیلی پایین! یک عدد بالاتر حدس بزنید.', 'wrong');
+            } else { // userGuess > secretNumber
+                showMessage('خیلی بالا! یک عدد پایین‌تر حدس بزنید.', 'wrong');
+            }
+// بررسی اتمام بازی به دلیل اتمام تلاش‌ها
+            if (remainingAttempts === 0 && userGuess !== secretNumber) {
+                showMessage(`متأسفم، تمام تلاش‌های شما تمام شد. عدد مخفی ${secretNumber} بود. 😞`, 'wrong');
+                endGame(false); // بازی با شکست تمام شد
+            }
+// پاک کردن فیلد ورودی برای حدس بعدی
+            guessInput.value = '';
+            guessInput.focus(); // فوکوس خودکار روی ورودی
+        }
+// تابع برای نمایش پیام به کاربر
+        function showMessage(message, className) {
+            messageArea.textContent = message;
+            messageArea.className = `message-area ${className}`; // اضافه کردن کلاس برای رنگ‌بندی
+        }
+// تابع برای پایان دادن به بازی
+        function endGame(isVictory) {
+            guessInput.disabled = true;
+            guessButton.disabled = true;
+            restartButton.style.display = 'block'; // نمایش دکمه شروع مجدد
+            if (!isVictory) {
+                guessInput.value = ''; // پاک کردن ورودی در صورت شکست
+            }
+        }
+// اضافه کردن Event Listener ها
+        guessButton.addEventListener('click', processGuess);
+        restartButton.addEventListener('click', startGame);
+// اجازه دادن به کاربر برای زدن Enter به جای کلیک روی دکمه
+        guessInput.addEventListener('keypress', function(event) {
+            // کلید Enter کد 13 دارد
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault(); // جلوگیری از رفتار پیش‌فرض Enter (مثلاً ارسال فرم)
+                processGuess();
+            }
+        });
+// شروع اولین بازی با بارگذاری صفحه
+        startGame();
+    </script>
+</body>
+</html>
